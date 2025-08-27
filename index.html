@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pinoy Boxing Game</title>
+  <style>
+    body { font-family: Arial; text-align: center; padding: 20px; background-color: #f0f0f0; }
+    #log { border: 1px solid #ccc; padding: 10px; height: 300px; overflow-y: scroll; background: #fff; margin-top: 20px; }
+    button { padding: 10px 20px; margin: 5px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h1>🥊 Pacman vs AI Champ</h1>
+  <button onclick="pacmanPunch()">Punch</button>
+  <button onclick="pacmanBlock()">Block</button>
+  <button onclick="resetMatch()">Reset Match</button>
+  <div id="log"></div>
+
+  <script>
+    let pacman = { name: "Pacman", health: 100, stamina: 100 };
+    let ai = { name: "AI Champ", health: 100, stamina: 100 };
+
+    function log(msg) {
+      const logDiv = document.getElementById("log");
+      logDiv.innerHTML += `<p>${msg}</p>`;
+      logDiv.scrollTop = logDiv.scrollHeight;
+    }
+
+    function pacmanPunch() {
+      if (pacman.stamina < 15) return log("Pacman is too tired to punch!");
+      const damage = Math.floor(Math.random() * 15) + 10;
+      ai.health -= damage;
+      pacman.stamina -= 15;
+      log(`Pacman throws a punch! AI Champ takes ${damage} damage.`);
+      checkStatus();
+      aiTurn();
+    }
+
+    function pacmanBlock() {
+      pacman.stamina += 20;
+      if (pacman.stamina > 100) pacman.stamina = 100;
+      log("Pacman blocks and regains stamina.");
+      aiTurn(true);
+    }
+
+    function aiTurn(pacmanBlocked = false) {
+      if (ai.health <= 0) return;
+      const move = Math.random();
+      let damage = 0;
+
+      if (move < 0.6 && ai.stamina >= 15) {
+        damage = Math.floor(Math.random() * 15) + 10;
+        pacman.health -= pacmanBlocked ? Math.floor(damage / 2) : damage;
+        ai.stamina -= 15;
+        log(`AI Champ punches! Pacman takes ${pacmanBlocked ? "reduced" : ""} ${damage} damage.`);
+      } else {
+        ai.stamina += 20;
+        if (ai.stamina > 100) ai.stamina = 100;
+        log("AI Champ blocks and regains stamina.");
+      }
+
+      checkStatus();
+    }
+
+    function checkStatus() {
+      if (pacman.health <= 0) {
+        log("Pacman is knocked out! AI Champ wins!");
+      } else if (ai.health <= 0) {
+        log("AI Champ is knocked out! Pacman wins!");
+      } else {
+        log(`Pacman Health: ${pacman.health}, Stamina: ${pacman.stamina}`);
+        log(`AI Champ Health: ${ai.health}, Stamina: ${ai.stamina}`);
+      }
+    }
+
+    function resetMatch() {
+      pacman = { name: "Pacman", health: 100, stamina: 100 };
+      ai = { name: "AI Champ", health: 100, stamina: 100 };
+      document.getElementById("log").innerHTML = "";
+      log("Match reset! Let the fight begin!");
+    }
+
+    resetMatch();
+  </script>
+</body>
+</html>
